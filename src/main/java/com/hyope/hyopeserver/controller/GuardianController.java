@@ -9,9 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @Slf4j
@@ -21,14 +21,9 @@ public class GuardianController {
     private final GuardianService guardianService;
 
     //GET
-    @GetMapping
-    public List<GuardianResponse> readAll(){
-        return guardianService.readAll().stream()
-                .map(GuardianResponse::createGuardianResponseDto)
-                .toList();
-    }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@access.self(#id)")
     public ResponseEntity<GuardianResponse> read(@PathVariable Long id){
         Guardian guardian = guardianService.read(id);
         return ResponseEntity.ok(GuardianResponse.createGuardianResponseDto(guardian));
@@ -42,6 +37,7 @@ public class GuardianController {
 
     //PATCH
     @PatchMapping("/{id}")
+    @PreAuthorize("@access.self(#id)")
     public ResponseEntity<GuardianResponse> update(@PathVariable Long id, @RequestBody GuardianPatchRequest dto){
         Guardian updated = guardianService.update(id, dto);
         return ResponseEntity.status(HttpStatus.OK)
@@ -50,6 +46,7 @@ public class GuardianController {
 
     //DELETE
     @DeleteMapping("/{id}")
+    @PreAuthorize("@access.self(#id)")
     public ResponseEntity<Void> delete(@PathVariable Long id){
         guardianService.delete(id);
         return ResponseEntity.noContent().build();

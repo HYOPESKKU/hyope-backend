@@ -26,6 +26,11 @@ public class SignupRequest {
     private String email;
     private Gender gender;
     private Role role;
+    private String inviteCode; // 기관(ORG_ADMIN) 가입에만 필요
+
+    public boolean isOrgAdmin(){
+        return role == Role.ORG_ADMIN;
+    }
 
     public Guardian toEntity(PasswordEncoder encoder){
         return Guardian.builder()
@@ -37,7 +42,7 @@ public class SignupRequest {
                 .email(email)
                 .gender(gender)
                 .birthDate(birthDate)
-                .role(role)
+                .role(isOrgAdmin() ? Role.ORG_ADMIN : Role.GUARDIAN)
                 .build();
     }
 }

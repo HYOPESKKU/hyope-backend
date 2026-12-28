@@ -2,7 +2,8 @@
 
 | 관계 | 카디널리티 |
 |---|---|
-| Guardian → Recipient | 1 : N |
+| Guardian → Recipient | 1 : N (대표 보호자) |
+| Guardian ↔ Recipient | N : M (`recipient_access`, 함께 돌보는 사람) |
 | Recipient → CallSchedule | 1 : N |
 | Recipient → CallLog | 1 : N |
 | Recipient → Assessment | 1 : N |
@@ -40,6 +41,26 @@
 | phone_number | VARCHAR | | 전화번호 |
 | relation_to_guardian | ENUM | CHILD, PARENT, SPOUSE... | 보호자와의 관계 |
 | created_at | DATETIME | | 생성일시 |
+
+### recipient_access (피보호자에 연결된 사람)
+
+| 컬럼명 | 타입 | 제약조건 | 설명 |
+|---|---|---|---|
+| id | BIGINT | PK, AUTO_INCREMENT | |
+| recipient_id | BIGINT | FK → recipient.id, (recipient_id, guardian_id) UNIQUE | 피보호자 |
+| guardian_id | BIGINT | FK → guardian.id | 연결된 사용자 |
+| created_at | DATETIME | | 생성일시 |
+
+대표 보호자(`recipient.guardian_id`)는 이 표에 없어도 접근할 수 있다. 연결된 사람은 조회, 수정, 전화 걸기를 할 수 있고, 피보호자 삭제는 대표 보호자만 할 수 있다.
+
+### org_invite (기관 가입 초대)
+
+| 컬럼명 | 타입 | 제약조건 | 설명 |
+|---|---|---|---|
+| id | BIGINT | PK, AUTO_INCREMENT | |
+| code_hash | VARCHAR(64) | UNIQUE, NOT NULL | 초대 코드의 SHA-256 |
+| expires_at | DATETIME | NOT NULL | 만료 시각 (발급 후 7일) |
+| used_at | DATETIME | | 사용 시각 (한 번만 사용 가능) |
 
 ### call_schedule (전화 일정)
 
@@ -100,6 +121,15 @@
 | slot | ENUM | BREAKFAST, LUNCH, DINNER | 시간대 |
 | is_needed | BOOLEAN | NOT NULL | 필요 여부 |
 | is_done | BOOLEAN | NOT NULL | 완료 여부 |
+
+## 접근 권한
+
+- 어르신 번호나 기록 번호를 받는 API는 컨트롤러에 `@PreAuthorize("@access...")`를 붙인다. 연결되지 않은 사람과 없는 번호는 모두 403이다. 빠뜨리면 `OtherPeoplesDataTest`가 실패한다.
+- 기관(`ORG_ADMIN`) 가입에는 `inviteCode`가 필요하다. 운영자가 다음처럼 발급한다. 코드는 발급할 때만 볼 수 있다.
+
+```
+curl -X POST -H "X-API-KEY: $INTERNAL_API_KEY" https://<백엔드 주소>/internal/org-invites
+```
 
 ## ERD diagram
 

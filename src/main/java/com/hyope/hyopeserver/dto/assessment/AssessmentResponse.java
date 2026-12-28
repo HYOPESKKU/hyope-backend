@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +50,8 @@ public class AssessmentResponse {
                 assessment.getSummary(),
                 assessment.getRecommendation(),
                 assessment.getEvidence(),
-                assessment.getIncompleteCategories()
+                // 지연 로딩 목록을 그대로 넘기면 삭제 응답을 만들 때 500이 난다.
+                assessment.getIncompleteCategories() == null ? null : new ArrayList<>(assessment.getIncompleteCategories())
         );
     }
 }
