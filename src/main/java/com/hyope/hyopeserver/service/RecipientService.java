@@ -7,6 +7,7 @@ import com.hyope.hyopeserver.dto.recipient.RecipientResponse;
 import com.hyope.hyopeserver.entity.Guardian;
 import com.hyope.hyopeserver.entity.Recipient;
 import com.hyope.hyopeserver.repository.GuardianRepository;
+import com.hyope.hyopeserver.repository.RecipientAccessRepository;
 import com.hyope.hyopeserver.repository.RecipientRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,7 @@ import java.util.List;
 public class RecipientService {
     private final GuardianRepository guardianRepository;
     private final RecipientRepository recipientRepository;
+    private final RecipientAccessRepository recipientAccessRepository;
     private final CallLogService callLogService;
     private final CallScheduleService callScheduleService;
     private final AssessmentService assessmentService;
@@ -76,6 +78,7 @@ public class RecipientService {
         callScheduleService.deleteAllByRecipientId(id);
         assessmentService.deleteAllByRecipientId(id);
         recipientProfileService.deleteAllByRecipientId(id);
+        recipientAccessRepository.deleteByRecipientId(id);
 
         recipientRepository.delete(target);
         return RecipientResponse.from(target);
@@ -98,6 +101,7 @@ public class RecipientService {
             callLogService.deleteAllByRecipientId(recipient.getId());
             callScheduleService.deleteAllByRecipientId(recipient.getId());
             assessmentService.deleteAllByRecipientId(recipient.getId());
+            recipientAccessRepository.deleteByRecipientId(recipient.getId());
         }
         recipientRepository.deleteByGuardianId(guardianId);
     }

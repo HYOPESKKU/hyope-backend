@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -23,11 +24,13 @@ public class CallLogController {
 
     //GET
     @GetMapping("/call-logs/{id}") //한 건 조회
+    @PreAuthorize("@access.callLog(#id)")
     public ResponseEntity<CallLogResponse> read(@PathVariable Long id){
         return ResponseEntity.ok(callLogService.read(id));
     }
 
     @GetMapping("/recipients/{recipientId}/call-logs") //조건별(옵션) + 페이징 조회
+    @PreAuthorize("@access.recipient(#recipientId)")
     public ResponseEntity<Page<CallLogResponse>> readAll(
             @PathVariable Long recipientId,
             @RequestParam(required = false) LocalDateTime from,
@@ -39,6 +42,7 @@ public class CallLogController {
 
     //POST
     @PostMapping("/recipients/{recipientId}/call-logs")
+    @PreAuthorize("@access.recipient(#recipientId)")
     public ResponseEntity<CallLogResponse> create(@PathVariable Long recipientId,
                                                   @RequestBody CallLogRequest reqDto){
         CallLogResponse created = callLogService.create(recipientId, reqDto);
@@ -47,6 +51,7 @@ public class CallLogController {
 
     //DELETE
     @DeleteMapping("/call-logs/{id}")
+    @PreAuthorize("@access.callLog(#id)")
     public ResponseEntity<CallLogResponse> delete(@PathVariable Long id){
         CallLogResponse deleted = callLogService.delete(id);
         return ResponseEntity.status(HttpStatus.OK).body(deleted);
