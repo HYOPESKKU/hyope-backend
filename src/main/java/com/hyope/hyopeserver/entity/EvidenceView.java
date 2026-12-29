@@ -5,27 +5,22 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 import java.time.LocalDateTime;
 
+/** 근거 문장을 누가 언제 왜 봤는지. */
 @Entity
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 @Getter
-public class CallLogEntry {
+public class EvidenceView {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name="call_log_id")
-    private CallLog callLog;
-
-    private int sequence;
-    private String question;
-    private String answer;
-    private LocalDateTime askedAt;
+    private Long callLogId;
+    private String viewer;
+    private String reason;
+    private LocalDateTime viewedAt;
 }

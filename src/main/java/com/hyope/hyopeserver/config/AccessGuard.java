@@ -22,7 +22,6 @@ public class AccessGuard {
     private final RecipientRepository recipientRepository;
     private final RecipientAccessRepository recipientAccessRepository;
     private final CallLogRepository callLogRepository;
-    private final CallLogEntryRepository callLogEntryRepository;
     private final AssessmentRepository assessmentRepository;
     private final AdherenceRecordRepository adherenceRecordRepository;
     private final CallScheduleRepository callScheduleRepository;
@@ -48,10 +47,6 @@ public class AccessGuard {
 
     public boolean callLog(Long id) {
         return allowed(callLogRepository.findById(id).map(CallLog::getRecipient));
-    }
-
-    public boolean callLogEntry(Long id) {
-        return allowed(callLogEntryRepository.findById(id).map(CallLogEntry::getCallLog).map(CallLog::getRecipient));
     }
 
     public boolean assessment(Long id) {

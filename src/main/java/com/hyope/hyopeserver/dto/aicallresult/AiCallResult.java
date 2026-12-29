@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hyope.hyopeserver.entity.enums.RiskLevel;
 import com.hyope.hyopeserver.entity.enums.Status;
 import com.hyope.hyopeserver.entity.enums.AdherenceType;
+import com.hyope.hyopeserver.entity.enums.EvidenceKind;
 import com.hyope.hyopeserver.entity.enums.Slot;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,8 +26,8 @@ public class AiCallResult {
     @JsonProperty("call_log")
     private CallLogData callLog;
 
-    @JsonProperty("call_log_entries")
-    private List<CallLogEntryData> callLogEntries;
+    @JsonProperty("evidence_sentences")
+    private List<EvidenceSentenceData> evidenceSentences;
 
     private AssessmentData assessment;
 
@@ -54,12 +55,12 @@ public class AiCallResult {
 
     @Getter
     @NoArgsConstructor
-    public static class CallLogEntryData {
-        private int sequence;
-        private String question;
-        private String answer;
-        @JsonProperty("asked_at")
-        private LocalDateTime askedAt;
+    public static class EvidenceSentenceData {
+        private EvidenceKind kind;
+        private String category;
+        private String sentence;
+        @JsonProperty("said_at")
+        private LocalDateTime saidAt;
     }
 
     @Getter

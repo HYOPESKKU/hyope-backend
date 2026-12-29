@@ -52,17 +52,6 @@ INSERT INTO call_log (recipient_id, started_at, ended_at, duration_sec, status) 
 (@recipient_id, '2026-08-15 07:00:00', NULL, 0, 'MISSED'),
 (@recipient_id, '2026-08-16 07:00:00', '2026-08-16 07:02:42', 162, 'COMPLETED');
 
--- 통화별 질문/답변 (완료된 통화에만, 이번 배치에서 삽입한 행으로 한정)
-INSERT INTO call_log_entry (call_log_id, sequence, question, answer, asked_at)
-SELECT id, 1, '오늘 밥 드셨나요?', '응, 먹었어.', started_at
-FROM call_log
-WHERE recipient_id = @recipient_id AND status = 'COMPLETED' AND id >= @start_id;
-
-INSERT INTO call_log_entry (call_log_id, sequence, question, answer, asked_at)
-SELECT id, 2, '오늘 기분 어떠세요?', '그럭저럭 괜찮아요.', started_at
-FROM call_log
-WHERE recipient_id = @recipient_id AND status = 'COMPLETED' AND id >= @start_id;
-
 SET @assessment_start_id = (SELECT IFNULL(MAX(id), 0) FROM assessment) + 1;
 
 -- 평가 지표 (완료된 통화에만, 2주 주기로 완만히 오르내리다 8/8에 HIGH 스파이크)

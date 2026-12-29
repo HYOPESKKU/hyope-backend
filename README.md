@@ -7,7 +7,7 @@
 | Recipient → CallSchedule | 1 : N |
 | Recipient → CallLog | 1 : N |
 | Recipient → Assessment | 1 : N |
-| CallLog → CallLogEntry | 1 : N |
+| CallLog → EvidenceSentence | 1 : N |
 | CallLog → Assessment | 1 : 0..1 (단방향) |
 | Assessment → AdherenceRecord | 1 : N |
 
@@ -83,16 +83,29 @@
 | duration_sec | INT | | 통화 시간(초) |
 | status | ENUM | COMPLETED, FAILED, MISSED | 통화 상태 |
 
-### call_log_entry (전화 기록 상세)
+### evidence_sentence (판단 근거 문장)
+
+대화 전체는 저장하지 않는다. 이 표의 문장은 가족용 응답에 넣지 않고, `GET /internal/evidence-sentences`로만 볼 수 있다.
 
 | 컬럼명 | 타입 | 제약조건 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK, AUTO_INCREMENT | |
 | call_log_id | BIGINT | FK → call_log.id (N:1) | 전화 기록 |
-| sequence | INT | | 순서 |
-| question | TEXT | | 질문 |
-| answer | TEXT | | 답변 |
-| asked_at | DATETIME | | 질문 시각 |
+| kind | ENUM | GENERAL, CRISIS, ABUSE | 종류. 보관 기간은 30일, 90일, 90일 |
+| category | VARCHAR | | 영역 |
+| sentence | TEXT | | 어르신이 하신 말 |
+| said_at | DATETIME | | 말한 시각 |
+| created_at | DATETIME | | 저장 시각 (보관 기간의 기준) |
+
+### evidence_view (근거 문장 열람 기록)
+
+| 컬럼명 | 타입 | 제약조건 | 설명 |
+|---|---|---|---|
+| id | BIGINT | PK, AUTO_INCREMENT | |
+| call_log_id | BIGINT | | 열람한 전화 기록 |
+| viewer | VARCHAR | | 본 사람 |
+| reason | VARCHAR | | 본 이유 |
+| viewed_at | DATETIME | | 본 시각 |
 
 ### assessment (평가)
 

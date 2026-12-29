@@ -23,7 +23,7 @@ public class CallResultService {
     private final RecipientRepository recipientRepository;
     private final CallLogRepository callLogRepository;
     private final CallScheduleRepository callScheduleRepository;
-    private final CallLogEntryRepository callLogEntryRepository;
+    private final EvidenceSentenceRepository evidenceSentenceRepository;
     private final AssessmentRepository assessmentRepository;
     private final AdherenceRecordRepository adherenceRecordRepository;
     private final RecipientProfileService recipientProfileService;
@@ -51,9 +51,6 @@ public class CallResultService {
         if (isCallCompleted) {
             if (dto.getAssessment() == null) {
                 throw new IllegalArgumentException("통화 결과 저장 실패: assessment 데이터가 없습니다.");
-            }
-            if (dto.getCallLogEntries() == null) {
-                throw new IllegalArgumentException("통화 결과 저장 실패: callLogEntries 데이터가 없습니다.");
             }
             if (dto.getAdherenceRecords() == null) {
                 throw new IllegalArgumentException("통화 결과 저장 실패: adherenceRecords 데이터가 없습니다.");
@@ -99,17 +96,17 @@ public class CallResultService {
             return;
         }
 
-        // 3. CallLogEntry 저장
-        dto.getCallLogEntries().forEach(entry -> {
-            CallLogEntry callLogEntry = CallLogEntry.builder()
+        // 3. 근거 문장 저장 — 대화 전체는 받더라도 저장하지 않는다.
+        if (dto.getEvidenceSentences() != null) {
+            dto.getEvidenceSentences().forEach(e -> evidenceSentenceRepository.save(EvidenceSentence.builder()
                     .callLog(savedCallLog)
-                    .sequence(entry.getSequence())
-                    .question(entry.getQuestion())
-                    .answer(entry.getAnswer())
-                    .askedAt(entry.getAskedAt())
-                    .build();
-            callLogEntryRepository.save(callLogEntry);
-        });
+                    .kind(e.getKind())
+                    .category(e.getCategory())
+                    .sentence(e.getSentence())
+                    .saidAt(e.getSaidAt())
+                    .createdAt(now)
+                    .build()));
+        }
 
         // 4. Assessment 저장
         AiCallResult.AssessmentData assessmentData = dto.getAssessment();
