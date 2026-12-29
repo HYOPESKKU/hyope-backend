@@ -1,5 +1,6 @@
 package com.hyope.hyopeserver.repository;
 
+import java.util.Collection;
 import com.hyope.hyopeserver.entity.CallLog;
 import com.hyope.hyopeserver.entity.enums.Status;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,10 @@ public interface CallLogRepository extends JpaRepository<CallLog, Long> {
                                    @Param("to") LocalDateTime to,
                                    @Param("status") Status status,
                                    Pageable pageable);
+
+    boolean existsByResultId(String resultId);
+
+    boolean existsByRecipientIdAndStatusInAndStartedAtGreaterThanEqual(Long recipientId, Collection<Status> statuses, LocalDateTime from);
 
     List<CallLog> findByRecipientId(Long recipientId);                              // deleteAllByRecipientId에서 사용
     void deleteByRecipientId(Long recipientId);                                     // deleteAllByRecipientId에서 사용

@@ -35,6 +35,9 @@ public class CallScheduleRequest {
                 intervalDays != null ? intervalDays : 1,
                 isActive != null ? isActive : true,
                 null,
+                LocalDateTime.now(),
+                null,
+                null,
                 LocalDateTime.now()
         );
     }

@@ -41,6 +41,10 @@ public class GuardianNotification {
     @Builder.Default
     private boolean isRead = false;
 
+    // 위기 알림 번호(CA-…). 같은 알림을 다시 받아도 한 번만 만든다.
+    @Column(unique = true, length = 64)
+    private String sourceId;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

@@ -1,5 +1,7 @@
 package com.hyope.hyopeserver.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.hyope.hyopeserver.dto.guardian.GuardianPatchRequest;
 import com.hyope.hyopeserver.dto.guardian.SignupRequest;
 import com.hyope.hyopeserver.entity.Guardian;
@@ -26,7 +28,7 @@ public class GuardianService {
     @Transactional
     public Guardian create(SignupRequest dto){
         if (guardianRepository.existsByLoginId(dto.getLoginId())) {
-            throw new IllegalArgumentException("보호자 생성 실패: 이미 존재하는 로그인 ID입니다.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 존재하는 로그인 ID입니다.");
         }
         if (dto.isOrgAdmin()) {
             orgInviteService.use(dto.getInviteCode());

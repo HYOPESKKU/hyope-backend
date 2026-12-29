@@ -38,6 +38,11 @@ public class NotificationService {
 
     @Transactional
     public GuardianNotification create(Long recipientId, NotificationType type, String message, String detail) {
+        return create(recipientId, type, message, detail, null);
+    }
+
+    @Transactional
+    public GuardianNotification create(Long recipientId, NotificationType type, String message, String detail, String sourceId) {
         Recipient recipient = recipientRepository.findById(recipientId)
                 .orElseThrow(() -> new IllegalArgumentException("알림 생성 실패: 대상 돌봄대상자가 없습니다."));
         Guardian guardian = recipient.getGuardian();
@@ -53,6 +58,7 @@ public class NotificationService {
                 .type(type)
                 .message(message)
                 .detail(detail)
+                .sourceId(sourceId)
                 .build();
 
         GuardianNotification saved = notificationRepository.save(notification);

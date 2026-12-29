@@ -16,6 +16,9 @@ import java.util.Map;
 @NoArgsConstructor
 public class AiCallResult {
 
+    @JsonProperty("result_id")
+    private String resultId;
+
     @JsonProperty("recipient_id")
     private Long recipientId;
 

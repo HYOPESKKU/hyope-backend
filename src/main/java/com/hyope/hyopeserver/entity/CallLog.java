@@ -31,4 +31,8 @@ public class CallLog {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    // 음성 서버가 붙인 결과 번호(CR-…). 같은 결과를 다시 받아도 한 번만 저장하기 위한 값이다.
+    @Column(unique = true, length = 64)
+    private String resultId;
 }

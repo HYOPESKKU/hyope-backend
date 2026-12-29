@@ -10,6 +10,9 @@ import java.util.Map;
 @NoArgsConstructor
 public class EmergencyAlertRequest {
 
+    @JsonProperty("alert_id")
+    private String alertId;
+
     @JsonProperty("recipient_id")
     private Long recipientId;
 
