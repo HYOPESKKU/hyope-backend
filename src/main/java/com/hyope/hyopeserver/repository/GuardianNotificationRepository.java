@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface GuardianNotificationRepository extends JpaRepository<GuardianNotification, Long> {
     List<GuardianNotification> findByGuardianIdOrderByCreatedAtDesc(Long guardianId);
+    void deleteByRecipientId(Long recipientId);
 }

@@ -6,6 +6,7 @@ import com.hyope.hyopeserver.entity.CallLog;
 import com.hyope.hyopeserver.entity.Recipient;
 import com.hyope.hyopeserver.entity.enums.Status;
 import com.hyope.hyopeserver.repository.CallLogRepository;
+import com.hyope.hyopeserver.repository.EvidenceSentenceRepository;
 import com.hyope.hyopeserver.repository.RecipientRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +24,7 @@ import java.util.List;
 public class CallLogService {
     private final RecipientRepository recipientRepository;
     private final CallLogRepository callLogRepository;
-    private final CallLogEntryService callLogEntryService;
+    private final EvidenceSentenceRepository evidenceSentenceRepository;
     private final AssessmentService assessmentService;
 
     @Transactional
@@ -56,7 +57,7 @@ public class CallLogService {
     public CallLogResponse delete(Long id){
         CallLog target = callLogRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("통화 로그 삭제 실패: 해당 통화 로그가 없습니다."));
-        callLogEntryService.deleteAllByCallLogId(id);
+        evidenceSentenceRepository.deleteByCallLogId(id);
         assessmentService.deleteByCallLogId(id);
         callLogRepository.delete(target);
         return CallLogResponse.from(target);
@@ -66,7 +67,7 @@ public class CallLogService {
     public void deleteAllByRecipientId(Long recipientId){
         List<CallLog> logs = callLogRepository.findByRecipientId(recipientId);
         for (CallLog log : logs) {
-            callLogEntryService.deleteAllByCallLogId(log.getId());
+            evidenceSentenceRepository.deleteByCallLogId(log.getId());
             assessmentService.deleteByCallLogId(log.getId());
         }
         callLogRepository.deleteByRecipientId(recipientId);

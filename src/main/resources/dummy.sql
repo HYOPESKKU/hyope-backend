@@ -45,12 +45,6 @@ INSERT INTO call_log (recipient_id, started_at, ended_at, duration_sec, status) 
                                                                                     (1, '2025-01-29 07:00:00', '2025-01-29 07:03:00', 180, 'COMPLETED'),
                                                                                     (1, '2025-01-30 07:00:00', '2025-01-30 07:04:00', 240, 'COMPLETED');
 
--- 통화별 질문/답변 (완료된 통화에만, 간단히 2개씩)
-INSERT INTO call_log_entry (call_log_id, sequence, question, answer, asked_at)
-SELECT id, 1, '오늘 밥 드셨나요?', '응, 먹었어.', started_at FROM call_log WHERE status = 'COMPLETED';
-INSERT INTO call_log_entry (call_log_id, sequence, question, answer, asked_at)
-SELECT id, 2, '오늘 기분 어떠세요?', '그럭저럭 괜찮아요.', started_at FROM call_log WHERE status = 'COMPLETED';
-
 -- 30일치 평가 지표 (완료된 통화에만, 위험도가 완만하게 오르내리는 패턴)
 INSERT INTO assessment (call_log_id, measured_at, depression_score, emotional_stability, health_risk, cognitive_score, overall_risk, risk_level, summary, recommendation) VALUES
                                                                                                                                                                               (1,  '2025-01-01 07:04:00', 2.0, 7.0, 1.5, 7.0, 3.0, 'OBSERVE', '전반적으로 안정적인 상태로 특이사항은 없었습니다.', '정상 범위입니다. 다음 통화에서 식사·복약 여부를 다시 확인하세요.'),

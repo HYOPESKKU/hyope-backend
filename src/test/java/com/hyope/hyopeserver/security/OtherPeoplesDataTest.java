@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 class OtherPeoplesDataTest extends ApiTestBase {
 
     User family, stranger;
-    long recipient, callLog, entry, assessment, adherence, schedule, strangersRecipient, strangersSchedule;
+    long recipient, callLog, assessment, adherence, schedule, strangersRecipient, strangersSchedule;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -31,7 +31,6 @@ class OtherPeoplesDataTest extends ApiTestBase {
         stranger = newGuardian();
         recipient = newRecipient(family.id());
         callLog = insert("INSERT INTO call_log (recipient_id, started_at, ended_at, duration_sec, status) VALUES (?, NOW(), NOW(), 1, 'COMPLETED')", recipient);
-        entry = insert("INSERT INTO call_log_entry (call_log_id, sequence, question, answer) VALUES (?, 1, 'q', '비밀 이야기')", callLog);
         assessment = insert("INSERT INTO assessment (call_log_id, measured_at, depression_score, emotional_stability, health_risk, cognitive_score, overall_risk, risk_level) VALUES (?, NOW(), 1, 1, 1, 1, 1, 'OBSERVE')", callLog);
         adherence = insert("INSERT INTO adherence_record (assessment_id, adherence_type, slot, is_needed, is_done) VALUES (?, 'MEAL', 'BREAKFAST', TRUE, TRUE)", assessment);
         schedule = newSchedule(recipient);
@@ -59,8 +58,6 @@ class OtherPeoplesDataTest extends ApiTestBase {
                 new Call("GET", "/recipients/" + recipient, null),
                 new Call("GET", "/recipients/" + recipient + "/call-logs", null),
                 new Call("GET", "/call-logs/" + callLog, null),
-                new Call("GET", "/call-logs/" + callLog + "/call-log-entries", null),
-                new Call("GET", "/call-log-entries/" + entry, null),
                 new Call("GET", "/recipients/" + recipient + "/assessments", null),
                 new Call("GET", "/assessments/" + assessment, null),
                 new Call("GET", "/assessments/" + assessment + "/adherence-records", null),
@@ -76,7 +73,6 @@ class OtherPeoplesDataTest extends ApiTestBase {
                 new Call("POST", "/recipients/" + recipient + "/call-now", null),
                 new Call("DELETE", "/adherence-records/" + adherence, null),
                 new Call("DELETE", "/assessments/" + assessment, null),
-                new Call("DELETE", "/call-log-entries/" + entry, null),
                 new Call("DELETE", "/call-logs/" + callLog, null),
                 new Call("DELETE", "/call-schedules/" + schedule, null),
                 new Call("DELETE", "/recipients/" + recipient, null),
@@ -94,7 +90,6 @@ class OtherPeoplesDataTest extends ApiTestBase {
     Stream<DynamicTest> strangerCannotAddRecords() {
         return Stream.of(
                 new Call("POST", "/recipients/" + recipient + "/call-logs", Map.of("recipient_id", recipient)),
-                new Call("POST", "/call-logs/" + callLog + "/call-log-entries", List.of()),
                 new Call("POST", "/call-logs/" + callLog + "/assessments", Map.of("call_log_id", callLog)),
                 new Call("POST", "/assessments/" + assessment + "/adherence-records", Map.of("assessment_id", assessment))
         ).map(c -> DynamicTest.dynamicTest(c.method() + " " + c.path().replaceAll("\\d+", "{id}"),

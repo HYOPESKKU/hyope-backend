@@ -6,6 +6,7 @@ import com.hyope.hyopeserver.dto.recipient.RecipientRequest;
 import com.hyope.hyopeserver.dto.recipient.RecipientResponse;
 import com.hyope.hyopeserver.entity.Guardian;
 import com.hyope.hyopeserver.entity.Recipient;
+import com.hyope.hyopeserver.repository.GuardianNotificationRepository;
 import com.hyope.hyopeserver.repository.GuardianRepository;
 import com.hyope.hyopeserver.repository.RecipientAccessRepository;
 import com.hyope.hyopeserver.repository.RecipientRepository;
@@ -23,6 +24,7 @@ public class RecipientService {
     private final GuardianRepository guardianRepository;
     private final RecipientRepository recipientRepository;
     private final RecipientAccessRepository recipientAccessRepository;
+    private final GuardianNotificationRepository notificationRepository;
     private final CallLogService callLogService;
     private final CallScheduleService callScheduleService;
     private final AssessmentService assessmentService;
@@ -79,6 +81,7 @@ public class RecipientService {
         assessmentService.deleteAllByRecipientId(id);
         recipientProfileService.deleteAllByRecipientId(id);
         recipientAccessRepository.deleteByRecipientId(id);
+        notificationRepository.deleteByRecipientId(id);
 
         recipientRepository.delete(target);
         return RecipientResponse.from(target);
@@ -101,7 +104,9 @@ public class RecipientService {
             callLogService.deleteAllByRecipientId(recipient.getId());
             callScheduleService.deleteAllByRecipientId(recipient.getId());
             assessmentService.deleteAllByRecipientId(recipient.getId());
+            recipientProfileService.deleteAllByRecipientId(recipient.getId());
             recipientAccessRepository.deleteByRecipientId(recipient.getId());
+            notificationRepository.deleteByRecipientId(recipient.getId());
         }
         recipientRepository.deleteByGuardianId(guardianId);
     }
