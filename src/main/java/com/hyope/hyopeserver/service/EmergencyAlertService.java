@@ -1,5 +1,6 @@
 package com.hyope.hyopeserver.service;
 
+import com.hyope.hyopeserver.repository.NotificationRepository;
 import com.hyope.hyopeserver.dto.emergencyalert.EmergencyAlertRequest;
 import com.hyope.hyopeserver.dto.emergencyalert.EmergencyAlertResponse;
 import com.hyope.hyopeserver.entity.Guardian;
@@ -26,6 +27,7 @@ public class EmergencyAlertService {
 
     private final RecipientRepository recipientRepository;
     private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
 
     @Transactional
     public EmergencyAlertResponse handle(EmergencyAlertRequest req) {
@@ -41,7 +43,10 @@ public class EmergencyAlertService {
         String detail = DETAIL_FORMAT.formatted(
                 recipientName, req.getSignal(), LocalDateTime.now().format(DETECTED_AT_FORMAT));
 
-        boolean notified = notificationService.create(req.getRecipientId(), NotificationType.EMERGENCY, TITLE, detail) != null;
+        // 같은 알림을 다시 받으면 새로 만들지 않되, 응답은 처음과 똑같이 준다(보호자 문자 번호가 들어 있다).
+        boolean alreadyNotified = req.getAlertId() != null && notificationRepository.existsBySourceId(req.getAlertId());
+        boolean notified = alreadyNotified || notificationService.create(
+                req.getRecipientId(), NotificationType.EMERGENCY, TITLE, detail, req.getAlertId()) != null;
         log.info("위급 알림 생성: recipientId={}, signal={}, severity={}, notified={}",
                 req.getRecipientId(), req.getSignal(), req.getSeverity(), notified);
 

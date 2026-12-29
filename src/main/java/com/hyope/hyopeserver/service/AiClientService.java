@@ -1,10 +1,10 @@
 package com.hyope.hyopeserver.service;
 
+import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hyope.hyopeserver.dto.profile.ProfileDto;
 import com.hyope.hyopeserver.entity.CallSchedule;
 import com.hyope.hyopeserver.entity.Recipient;
-import com.hyope.hyopeserver.entity.enums.Status;
 import com.hyope.hyopeserver.repository.CallScheduleRepository;
 import io.netty.channel.ChannelOption;
 import lombok.extern.slf4j.Slf4j;
@@ -47,8 +47,7 @@ public class AiClientService {
         Recipient recipient = schedule.getRecipient();
         doRequestCall(recipient, error -> {
             log.error("AI 서버 호출 최종 실패 (3회 재시도 소진): recipientId={}, error={}", recipient.getId(), error.getMessage());
-            schedule.updateLastCallStatus(Status.FAILED);
-            callScheduleRepository.save(schedule);
+            callScheduleRepository.markFailed(schedule.getId());
         });
     }
 
@@ -65,9 +64,12 @@ public class AiClientService {
     private void doRequestCall(Recipient recipient, Consumer<Throwable> onFinalFailure) {
         ProfileDto profile = recipientProfileService.readProfile(recipient.getId());
 
+        // 재시도에도 같은 번호를 보내야 음성 서버가 "이미 건 전화"인지 알 수 있다.
+        String requestId = UUID.randomUUID().toString();
         webClient.post()
                 .uri("/call")
                 .bodyValue(new CallRequestBody(
+                        requestId,
                         recipient.getId(),
                         recipient.getPhoneNumber(),
                         profile))
@@ -84,6 +86,7 @@ public class AiClientService {
     }
 
     private record CallRequestBody(
+            @JsonProperty("request_id") String requestId,
             @JsonProperty("recipient_id") Long recipientId,
             @JsonProperty("phone_number") String phoneNumber,
             ProfileDto profile

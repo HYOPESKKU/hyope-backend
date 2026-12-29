@@ -31,7 +31,8 @@ public class CallLogRequest {
                 startedAt,
                 endedAt,
                 calculatedDuration,
-                status
+                status,
+                null
         );
     }
 }

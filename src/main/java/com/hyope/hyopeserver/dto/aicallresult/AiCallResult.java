@@ -16,6 +16,9 @@ import java.util.Map;
 @NoArgsConstructor
 public class AiCallResult {
 
+    @JsonProperty("result_id")
+    private String resultId;
+
     @JsonProperty("recipient_id")
     private Long recipientId;
 
@@ -35,6 +38,9 @@ public class AiCallResult {
 
     @JsonProperty("incomplete_categories")
     private List<String> incompleteCategories;
+
+    @JsonProperty("not_asked_categories")
+    private List<String> notAskedCategories;
 
     @Getter
     @NoArgsConstructor

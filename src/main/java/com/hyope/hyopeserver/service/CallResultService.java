@@ -1,5 +1,7 @@
 package com.hyope.hyopeserver.service;
 
+import com.hyope.hyopeserver.repository.CallScheduleRepository;
+import com.hyope.hyopeserver.scheduler.CallScheduler;
 import com.hyope.hyopeserver.dto.aicallresult.AiCallResult;
 import com.hyope.hyopeserver.entity.*;
 import com.hyope.hyopeserver.entity.enums.Status;
@@ -20,6 +22,7 @@ public class CallResultService {
 
     private final RecipientRepository recipientRepository;
     private final CallLogRepository callLogRepository;
+    private final CallScheduleRepository callScheduleRepository;
     private final CallLogEntryRepository callLogEntryRepository;
     private final AssessmentRepository assessmentRepository;
     private final AdherenceRecordRepository adherenceRecordRepository;
@@ -29,6 +32,12 @@ public class CallResultService {
 
     @Transactional
     public void saveAll(AiCallResult dto) {
+        // 이미 저장한 결과면 성공으로 답해 재전송을 멈춘다. 동시에 도착한 경우는 unique 제약이 막고,
+        // 그때 실패한 쪽은 다시 보냈을 때 여기서 걸린다.
+        if (dto.getResultId() != null && callLogRepository.existsByResultId(dto.getResultId())) {
+            log.info("이미 저장한 통화 결과 - resultId={}", dto.getResultId());
+            return;
+        }
         if (dto.getRecipientId() == null) {
             throw new IllegalArgumentException("통화 결과 저장 실패: recipientId가 없습니다.");
         }
@@ -75,10 +84,16 @@ public class CallResultService {
                 .endedAt(endedAt)
                 .durationSec(durationSec)
                 .status(callLogData.getStatus())
+                .resultId(dto.getResultId())
                 .build();
         CallLog savedCallLog = callLogRepository.save(callLog);
 
         if (savedCallLog.getStatus() == Status.MISSED || savedCallLog.getStatus() == Status.FAILED) {
+            if (callScheduleRepository.isRedialPending(recipient.getId(), CallScheduler.MAX_ATTEMPTS,
+                    now.minusMinutes(CallScheduler.RESULT_WAIT_MINUTES))) {
+                log.info("다시 걸 예정이라 부재중 알림을 미룸 - recipientId={}", dto.getRecipientId());
+                return;
+            }
             notificationService.createCallMissedNotification(savedCallLog);
             log.info("통화 실패/부재중 알림 생성 - recipientId={}, callLogId={}", dto.getRecipientId(), savedCallLog.getId());
             return;
@@ -111,6 +126,7 @@ public class CallResultService {
                 .recommendation(assessmentData.getRecommendation())
                 .evidence(toEvidenceMap(assessmentData.getEvidence()))
                 .incompleteCategories(dto.getIncompleteCategories())
+                .notAskedCategories(dto.getNotAskedCategories())
                 .build();
         Assessment savedAssessment = assessmentRepository.save(assessment);
 
