@@ -126,6 +126,7 @@ public class CallResultService {
                 .recommendation(assessmentData.getRecommendation())
                 .evidence(toEvidenceMap(assessmentData.getEvidence()))
                 .incompleteCategories(dto.getIncompleteCategories())
+                .notAskedCategories(dto.getNotAskedCategories())
                 .build();
         Assessment savedAssessment = assessmentRepository.save(assessment);
 

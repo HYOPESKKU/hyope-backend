@@ -15,11 +15,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** 1-6: 음성 서버가 응답을 못 받아 같은 결과를 다시 보내도 한 번만 저장한다. */
 class DuplicateResultTest extends ApiTestBase {
 
+    User guardian;
     long recipient;
 
     @BeforeEach
     void setUp() throws Exception {
-        recipient = insert("INSERT INTO recipient (guardian_id, first_name, last_name, phone_number) VALUES (?, '순자', '김', '010')", newGuardian().id());
+        guardian = newGuardian();
+        recipient = insert("INSERT INTO recipient (guardian_id, first_name, last_name, phone_number) VALUES (?, '순자', '김', '010')", guardian.id());
     }
 
     Map<String, Object> completed(String resultId) {
@@ -70,6 +72,19 @@ class DuplicateResultTest extends ApiTestBase {
             assertThat(post("/internal/call-results", completed(id))).isEqualTo(200);
         }
         assertThat(count("call_log")).isEqualTo(4);
+    }
+
+    /** 1-4: 묻지 않은 영역은 저장해서 앱에 보내지만, '분석 미완료' 알림은 보내지 않는다. */
+    @Test
+    void notAskedAreasAreStoredWithoutNotification() throws Exception {
+        Map<String, Object> body = completed("CR-" + UUID.randomUUID());
+        body.put("incomplete_categories", List.of());
+        body.put("not_asked_categories", List.of("불안", "인지기능"));
+        assertThat(post("/internal/call-results", body)).isEqualTo(200);
+        assertThat(count("guardian_notification")).isEqualTo(1);
+        var response = send("GET", "/recipients/" + recipient + "/assessments", guardian.token(), null);
+        assertThat(json.readTree(response.body()).get(0).get("notAskedCategories").toString())
+                .contains("불안", "인지기능");
     }
 
     @Test

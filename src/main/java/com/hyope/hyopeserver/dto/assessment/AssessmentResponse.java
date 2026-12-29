@@ -35,6 +35,7 @@ public class AssessmentResponse {
     private String recommendation;
     private Map<String, Object> evidence;
     private List<String> incompleteCategories;
+    private List<String> notAskedCategories;
 
     public static AssessmentResponse from(Assessment assessment){
         return new AssessmentResponse(
@@ -51,7 +52,8 @@ public class AssessmentResponse {
                 assessment.getRecommendation(),
                 assessment.getEvidence(),
                 // 지연 로딩 목록을 그대로 넘기면 삭제 응답을 만들 때 500이 난다.
-                assessment.getIncompleteCategories() == null ? null : new ArrayList<>(assessment.getIncompleteCategories())
+                assessment.getIncompleteCategories() == null ? null : new ArrayList<>(assessment.getIncompleteCategories()),
+                assessment.getNotAskedCategories() == null ? null : new ArrayList<>(assessment.getNotAskedCategories())
         );
     }
 }

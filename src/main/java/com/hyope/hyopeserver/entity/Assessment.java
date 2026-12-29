@@ -49,4 +49,8 @@ public class Assessment {
 
     @ElementCollection
     private List<String> incompleteCategories;
+
+    /** 이번 통화에서 묻지 않은 영역('미실시'). 점수 칸의 값은 측정값이 아니며 알림도 보내지 않는다. */
+    @ElementCollection
+    private List<String> notAskedCategories;
 }

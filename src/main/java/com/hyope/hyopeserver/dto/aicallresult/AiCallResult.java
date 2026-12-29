@@ -39,6 +39,9 @@ public class AiCallResult {
     @JsonProperty("incomplete_categories")
     private List<String> incompleteCategories;
 
+    @JsonProperty("not_asked_categories")
+    private List<String> notAskedCategories;
+
     @Getter
     @NoArgsConstructor
     public static class CallLogData {
